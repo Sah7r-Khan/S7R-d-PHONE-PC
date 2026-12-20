@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="utf-8"><title>S7R-d [PHONE-PC]</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{display:flex;justify-content:center;align-items:center;background:#1f2937;font-family:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+#phone{width:390px;height:800px;max-height:100vh;border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 60px #0008}
+@media(max-width:440px),(max-height:700px){ #phone{width:100vw;height:100vh;border-radius:0}}
+.bar{display:flex;justify-content:space-between;padding:12px 26px 6px;font-size:14px;font-weight:600}
+.screen{flex:1;overflow-y:auto;display:none;padding:0 16px 16px}.screen.on{display:block}
+.title{font-size:32px;font-weight:700;margin:8px 0 12px}
+nav{display:flex;justify-content:space-around;padding:8px 4px 18px}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;cursor:pointer;color:inherit}
+nav svg{width:24px;height:24px}
+svg{fill:currentColor}
+input,textarea{width:100%;font:inherit;border:0;outline:0}
+.list{border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.row .main{flex:1;min-width:0}.row .sub{font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.numdisp{font-size:36px;text-align:center;min-height:52px;margin:24px 0 10px;letter-spacing:1px;background:none;color:inherit}
+.pad{display:grid;grid-template-columns:repeat(3,78px);gap:16px 26px;justify-content:center}
+.key{width:78px;height:78px;border-radius:50%;border:0;font-size:32px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.key small{font-size:10px;letter-spacing:2px;font-weight:600;margin-top:2px}
+.callbtn{width:78px;height:78px;border-radius:50%;border:0;background:#34c759;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.callbtn svg{width:34px;height:34px}.endbtn{background:#ff3b30}
+.seg{display:flex;border-radius:9px;padding:2px;margin-bottom:12px}
+.seg button{flex:1;border:0;padding:7px;border-radius:7px;background:none;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+.btn{border:0;padding:12px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;width:100%;margin:6px 0}
+.search{padding:9px 12px;border-radius:10px;margin-bottom:12px}
+.toggle{position:relative;width:51px;height:31px;flex-shrink:0}.toggle input{display:none}
+.toggle span{position:absolute;inset:0;border-radius:31px;background:#ccc;transition:.2s;cursor:pointer}
+.toggle span:after{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
+.toggle input:checked+span:after{transform:translateX(20px)}
+/* overlays */
+.ov{position:absolute;inset:0;display:none;flex-direction:column;z-index:5}.ov.on{display:flex}
+#incall{background:linear-gradient(#3a3a3c,#1c1c1e);color:#fff;align-items:center;padding:70px 24px 50px}
+#incall .who{font-size:34px;font-weight:400}#incall .st{opacity:.7;margin:6px 0 auto}
+.cgrid{display:grid;grid-template-columns:repeat(3,80px);gap:22px 30px;margin:20px 0 40px}
+.cg{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.cg button{width:72px;height:72px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;cursor:pointer;font-size:26px}
+.cg button.act{background:#fff;color:#000}
+#incoming .acts{display:flex;gap:90px;margin-top:auto}
+#chat{z-index:4}#chat .msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:75%;padding:8px 12px;border-radius:18px;font-size:15px}
+.bub.in{align-self:flex-start}.bub.out{align-self:flex-end;color:#fff}
+.compose{display:flex;gap:8px;padding:8px 12px 20px;align-items:center}
+.compose input{padding:9px 14px;border-radius:20px}
+.compose button{border:0;width:36px;height:36px;border-radius:50%;color:#fff;cursor:pointer;flex-shrink:0}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:600;font-size:17px}
+.hdr button{border:0;background:none;font-size:22px;cursor:pointer;color:inherit}
+#toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:9;max-width:85%;text-align:center}
+#chooser{background:#111;color:#fff;align-items:center;justify-content:center;gap:18px;padding:30px;z-index:8}
+#chooser .opt{width:100%;padding:22px;border-radius:20px;border:2px solid #fff3;background:#222;color:#fff;font-size:18px;cursor:pointer;text-align:left}
+#chooser .opt b{display:block;font-size:22px;margin-bottom:4px}
+#wizard{background:#111;color:#fff;z-index:8;padding:40px 26px;gap:12px;overflow-y:auto}
+#wizard h2{margin:0}#wizard .step{opacity:.6;font-size:13px}
+#wizard .btn{background:#2563eb;color:#fff}#wizard .btn.sec{background:#333;color:#fff}
+#wizard .res{background:#222;border-radius:12px;padding:12px;font-size:14px;white-space:pre-wrap;display:none}
+.brand{font-weight:800;letter-spacing:1px}
+
+#dlg{background:#0006;align-items:center;justify-content:center;z-index:7;padding:30px}
+#dlg .box{width:100%;max-height:80%;overflow:auto;padding:22px}
+#dlg .dt{font-weight:600;font-size:17px;margin-bottom:10px}
+#dlg pre{white-space:pre-wrap;font:inherit;margin:0 0 12px}
+#dlg input{padding:10px;border-radius:8px;margin-bottom:10px}
+#dlg .db{display:flex;justify-content:flex-end;gap:8px}
+#dlg .db button{border:0;background:none;font:inherit;font-weight:600;padding:8px 12px;cursor:pointer}
+#simpage{z-index:4;overflow-y:auto}
+#simpage .in{padding:0 16px 24px}
+.chip{display:inline-block;padding:8px 14px;border-radius:18px;margin:4px 4px 0 0;cursor:pointer;font-size:14px;border:0;font-family:inherit}
+.mini{border:0;padding:6px 10px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;margin-left:4px}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;text-align:center;background:none;border:0;color:inherit;font-family:inherit}
+.tile .ic{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;box-shadow:0 3px 8px #0002}
+.android .tile .ic{border-radius:50%}.android16 .tile .ic{border-radius:22px}
+.ios26 .tile .ic{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 6px 14px rgba(0,0,0,.15)}
+.sico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.android .sico{border-radius:50%;background:#e8def8!important}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc button{height:64px;border-radius:32px;border:0;font-size:24px;cursor:pointer;font-family:inherit}
+.calcd{font-size:48px;text-align:right;padding:20px 8px;min-height:110px;word-break:break-all;font-weight:300}
+video{width:100%;border-radius:18px;background:#000}
+
+/* ================= iOS style ================= */
+.ios #phone{background:#f2f2f7;color:#000}
+.ios .bar{background:#f2f2f7}
+.ios nav{background:#f9f9f9ee;border-top:.5px solid #0002;color:#8e8e93}
+.ios nav button.on{color:#007aff}
+.ios .list{background:#fff}.ios .row+.row{border-top:.5px solid #c6c6c8}
+.ios .av{background:linear-gradient(#a5abb8,#858994);color:#fff}
+.ios .key{background:#e5e5ea;color:#000}.ios .key:active{background:#c7c7cc}
+.ios .seg{background:#7676801f}.ios .seg button.on{background:#fff;box-shadow:0 2px 6px #0002}
+.ios .btn{background:#007aff;color:#fff}.ios .btn.sec{background:#fff;color:#007aff}
+.ios .search{background:#7676801f}
+.ios .toggle input:checked+span{background:#34c759}
+.ios #chat{background:#fff;color:#000}.ios .bub.in{background:#e9e9eb}.ios .bub.out{background:#007aff}
+.ios .compose input{border:1px solid #c6c6c8}.ios .compose button{background:#007aff}
+.ios .hdr{color:#007aff;border-bottom:.5px solid #0002;background:#f9f9f9}
+.ios a,.ios .link{color:#007aff}
+.ios #dlg .box{background:#f2f2f7f2;border-radius:14px;text-align:center;padding:20px 16px 0;backdrop-filter:blur(20px)}
+.ios #dlg input{border:1px solid #c6c6c8;background:#fff}
+.ios #dlg .db{border-top:.5px solid #3c3c4349;margin:0 -16px;justify-content:stretch;gap:0}
+.ios #dlg .db button{flex:1;color:#007aff;padding:12px}.ios #dlg .db button+button{border-left:.5px solid #3c3c4349}
+.ios #simpage{background:#f2f2f7;color:#000}.ios .chip,.ios .mini{background:#e5e5ea;color:#007aff}
+
+/* ================= Android (Material) style ================= */
+.android body,.android #phone{font-family:Roboto,"Google Sans","Segoe UI",system-ui,sans-serif}
+.android #phone{background:#fef7ff;color:#1d1b20;border-radius:28px}
+.android .bar{background:#fef7ff;font-weight:500}
+.android .title{font-size:26px;font-weight:400}
+.android nav{background:#f3edf7;color:#49454f;padding-top:12px}
+.android nav button svg{padding:4px 20px;width:64px;height:32px;border-radius:16px}
+.android nav button.on svg{background:#e8def8;color:#1d192b}.android nav button.on{font-weight:600;color:#1d1b20}
+.android .list{background:transparent}.android .row{border-radius:16px}.android .row:hover{background:#0000000a}
+.android .av{background:#eaddff;color:#21005d}
+.android .key{background:#ece6f0;color:#1d1b20;border-radius:40px}.android .key:active{background:#d0bcff}
+.android .callbtn{background:#146c2e;border-radius:28px;width:96px}
+.android .endbtn{background:#b3261e}
+.android .seg{border:1px solid #79747e;border-radius:20px;padding:0}
+.android .seg button{border-radius:20px}.android .seg button.on{background:#e8def8}
+.android .btn{background:#6750a4;color:#fff;border-radius:20px}.android .btn.sec{background:#e8def8;color:#1d192b}
+.android .search{background:#ece6f0;border-radius:28px;padding:14px 18px}
+.android .toggle input:checked+span{background:#6750a4}
+.android #incall{background:linear-gradient(#21005d,#1d1b20)}
+.android .cg button{border-radius:24px}
+.android #chat{background:#fef7ff;color:#1d1b20}.android .bub.in{background:#ece6f0}.android .bub.out{background:#6750a4}
+.android .bub{border-radius:20px}
+.android .compose input{background:#ece6f0}.android .compose button{background:#6750a4}
+.android .hdr{background:#f3edf7}
+.android .link{color:#6750a4}
+.android #dlg .box{background:#ece6f0;border-radius:28px;padding:24px}
+.android #dlg .dt{font-size:22px;font-weight:400}
+.android #dlg input{background:transparent;border:1px solid #79747e;border-radius:4px}
+.android #dlg .db button{color:#6750a4;border-radius:20px}
+.android #simpage{background:#fef7ff;color:#1d1b20}.android .chip,.android .mini{background:#e8def8;color:#1d192b}
+
+/* ======== iOS 26+ "Liquid Glass" (latest) ======== */
+.ios26 #phone{background:radial-gradient(120% 80% at 10% 0%,#ffd1e8 0%,transparent 55%),radial-gradient(120% 90% at 100% 30%,#b9d7ff 0%,transparent 60%),radial-gradient(100% 70% at 30% 100%,#c8f5e1 0%,transparent 60%),#eef1f8}
+.ios26 .bar{background:transparent}
+.ios26 .list,.ios26 .seg,.ios26 .search{background:rgba(255,255,255,.45);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.08);border:1px solid rgba(255,255,255,.55)}
+.ios26 .list{border-radius:26px}.ios26 .search{border-radius:22px}.ios26 .seg{border-radius:22px}.ios26 .seg button{border-radius:18px}
+.ios26 .seg button.on{background:rgba(255,255,255,.85)}
+.ios26 .row+.row{border-top:.5px solid rgba(60,60,67,.15)}
+.ios26 .key{background:rgba(255,255,255,.4);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 6px rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.08);border:1px solid rgba(255,255,255,.6)}
+.ios26 .key:active{transform:scale(1.08);background:rgba(255,255,255,.7)}
+.ios26 .callbtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 22px rgba(52,199,89,.45)}
+.ios26 nav{margin:0 14px 14px;border-radius:32px;padding:8px 4px;background:rgba(255,255,255,.5);backdrop-filter:blur(28px) saturate(200%);-webkit-backdrop-filter:blur(28px) saturate(200%);
+  border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 30px rgba(0,0,0,.12)}
+.ios26 nav button{border-radius:24px;padding:6px 0}.ios26 nav button.on{background:rgba(255,255,255,.75);color:#007aff}
+.ios26 .btn{border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.ios26 .btn.sec,.ios26 .chip,.ios26 .mini{background:rgba(255,255,255,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.6)}
+.ios26 #incall,.ios26 #incoming{background:radial-gradient(100% 60% at 50% 0%,#5b6b9a,transparent),linear-gradient(#2a2f45,#0e1018)!important}
+.ios26 .cg button{background:rgba(255,255,255,.16);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.ios26 #dlg .box{background:rgba(255,255,255,.55);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.6);border-radius:30px}
+.ios26 #chat,.ios26 #simpage{background:#eef1f8}
+.ios26 .hdr{background:rgba(255,255,255,.5);backdrop-filter:blur(24px)}
+.ios26 .bub.out{background:linear-gradient(#3b9bff,#007aff)}
+.ios26.dark #phone{background:radial-gradient(120% 80% at 10% 0%,#4b1d3f 0%,transparent 55%),radial-gradient(120% 90% at 100% 30%,#16325c 0%,transparent 60%),radial-gradient(100% 70% at 30% 100%,#0f3b2e 0%,transparent 60%),#05060a;color:#fff}
+.ios26.dark .list,.ios26.dark .seg,.ios26.dark .search,.ios26.dark .key,.ios26.dark nav,.ios26.dark .btn.sec,.ios26.dark .chip,.ios26.dark .mini,.ios26.dark #dlg .box,.ios26.dark .hdr{background:rgba(40,40,50,.45);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.4)}
+.ios26.dark .seg button.on,.ios26.dark nav button.on{background:rgba(255,255,255,.18)}
+.ios26.dark #chat,.ios26.dark #simpage{background:#05060a;color:#fff}.ios26.dark .bub.in{background:#26262b;color:#fff}
+
+/* ======== Android 16+ "Material 3 Expressive" (latest) ======== */
+.android16 #phone{background:#fdf8f4;color:#1f1b16}
+.android16 .bar{background:#fdf8f4}
+.android16 .title{font-size:34px;font-weight:600;letter-spacing:-.5px}
+.android16 .list{background:#fff;border-radius:28px;padding:4px}
+.android16 .row{border-radius:24px}.android16 .row+.row{margin-top:2px}
+.android16 .av{background:#ffdcc2;color:#2e1500;border-radius:16px}
+.android16 .key{background:#f6e6d8;color:#2e1500;border-radius:30px;font-weight:500;transition:border-radius .25s,background .2s}
+.android16 .key:active{border-radius:50%;background:#ffb77c}
+.android16 .key:nth-child(odd){border-radius:50%}.android16 .key:nth-child(odd):active{border-radius:22px}
+.android16 .callbtn{background:#1f6f3a;border-radius:32px;width:110px;transition:border-radius .25s}.android16 .callbtn:active{border-radius:50%}
+.android16 .endbtn{background:#ba1a1a}
+.android16 nav{background:#f6e6d8;margin:0 14px 14px;border-radius:32px;padding:10px 4px}
+.android16 nav button svg{padding:4px 20px;width:64px;height:32px;border-radius:16px;transition:.25s}
+.android16 nav button.on svg{background:#8b5000;color:#fff;border-radius:12px}.android16 nav button.on{font-weight:700;color:#2e1500}
+.android16 .seg{border:0;background:#f6e6d8;border-radius:24px;padding:4px}.android16 .seg button{border-radius:20px}.android16 .seg button.on{background:#8b5000;color:#fff}
+.android16 .btn{background:#8b5000;color:#fff;border-radius:28px;font-size:16px;padding:16px}.android16 .btn:active{border-radius:14px}
+.android16 .btn.sec,.android16 .chip,.android16 .mini{background:#ffdcc2;color:#2e1500}
+.android16 .search{background:#f6e6d8;border-radius:28px;padding:15px 20px}
+.android16 .toggle input:checked+span{background:#8b5000}
+.android16 #incall,.android16 #incoming{background:linear-gradient(160deg,#8b5000,#2e1500)!important}
+.android16 .cg button{border-radius:28px;background:#ffffff26}.android16 .cg button.act{background:#ffdcc2;color:#2e1500;border-radius:50%}
+.android16 #dlg .box{background:#fff1e6;border-radius:32px}.android16 #dlg .db button{color:#8b5000}
+.android16 #chat,.android16 #simpage{background:#fdf8f4}.android16 .hdr{background:#f6e6d8}
+.android16 .bub.in{background:#f6e6d8;border-radius:22px 22px 22px 6px}.android16 .bub.out{background:#8b5000;border-radius:22px 22px 6px 22px}
+.android16 .compose input{background:#f6e6d8}.android16 .compose button{background:#8b5000;border-radius:14px}
+.android16 .link{color:#8b5000}
+.android16.dark #phone,.android16.dark .bar,.android16.dark #chat,.android16.dark #simpage{background:#17130e;color:#ece0d6}
+.android16.dark .list{background:#221a13}.android16.dark .key,.android16.dark nav,.android16.dark .seg,.android16.dark .search,.android16.dark .hdr,.android16.dark .compose input,.android16.dark .bub.in{background:#3a2e24;color:#ece0d6}
+.android16.dark .btn,.android16.dark .seg button.on,.android16.dark nav button.on svg,.android16.dark .bub.out,.android16.dark .compose button{background:#ffb77c;color:#4b2800}
+.android16.dark .btn.sec,.android16.dark .chip,.android16.dark .mini,.android16.dark .av{background:#6a3c00;color:#ffdcc2}
+.android16.dark #dlg .box{background:#2a211a;color:#ece0d6}.android16.dark nav button.on{color:#ece0d6}
+
+/* Dark mode for classic styles */
+.ios.dark:not(.ios26) #phone,.ios.dark:not(.ios26) .bar,.ios.dark:not(.ios26) #simpage{background:#000;color:#fff}
+.ios.dark:not(.ios26) .list,.ios.dark:not(.ios26) .btn.sec{background:#1c1c1e}.ios.dark:not(.ios26) .key{background:#333;color:#fff}
+.ios.dark:not(.ios26) nav,.ios.dark:not(.ios26) .hdr{background:#121212ee}.ios.dark:not(.ios26) .search,.ios.dark:not(.ios26) .seg{background:#7676803d}
+.ios.dark:not(.ios26) .seg button.on{background:#636366}.ios.dark:not(.ios26) #chat{background:#000;color:#fff}.ios.dark:not(.ios26) .bub.in{background:#26252a}
+.android.dark:not(.android16) #phone,.android.dark:not(.android16) .bar,.android.dark:not(.android16) #chat,.android.dark:not(.android16) #simpage{background:#141218;color:#e6e0e9}
+.android.dark:not(.android16) nav,.android.dark:not(.android16) .hdr{background:#211f26;color:#cac4d0}.android.dark:not(.android16) .key,.android.dark:not(.android16) .search,.android.dark:not(.android16) .bub.in,.android.dark:not(.android16) .compose input{background:#2b2930;color:#e6e0e9}
+.android.dark:not(.android16) nav button.on svg,.android.dark:not(.android16) .seg button.on,.android.dark:not(.android16) .btn.sec{background:#4a4458;color:#e8def8}
+.android.dark:not(.android16) .btn{background:#d0bcff;color:#381e72}.android.dark:not(.android16) #dlg .box{background:#2b2930;color:#e6e0e9}
+
+#appview,#accpage{color:inherit}
+.ios #appview,.ios #accpage{background:#f2f2f7}.ios26 #appview,.ios26 #accpage{background:#eef1f8}
+.android #appview,.android #accpage{background:#fef7ff}.android16 #appview,.android16 #accpage{background:#fdf8f4}
+.ios.dark #appview,.ios.dark #accpage{background:#000;color:#fff}.ios26.dark #appview,.ios26.dark #accpage{background:#05060a;color:#fff}
+.android.dark #appview,.android.dark #accpage{background:#141218;color:#e6e0e9}.android16.dark #appview,.android16.dark #accpage{background:#17130e;color:#ece0d6}
+</style></head>
+<body class="ios">
+<div id="phone">
+  <div class="bar"><span id="clock">--:--</span><span id="sig">…</span></div>
+
+  <!-- PHONE -->
+  <div class="screen on" id="s-phone">
+    <div class="seg" style="margin-top:8px"><button class="on" onclick="sub('keypad',this)">Keypad</button><button onclick="sub('recents',this)">Recents</button></div>
+    <div id="keypad">
+      <input class="numdisp" id="num" placeholder="" oninput="autoCode()" onkeydown="if(event.key=='Enter')dial()">
+      <div class="pad" id="pad"></div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:26px;margin-top:20px">
+        <div style="width:78px"></div>
+        <button class="callbtn" onclick="dial()"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+        <button class="key" style="background:none;width:78px;font-size:24px" onclick="num.value=num.value.slice(0,-1)">⌫</button>
+      </div>
+    </div>
+    <div id="recents" style="display:none">
+      <div class="list" id="hist"></div>
+      <button class="btn sec" onclick="clearHist()">Clear history</button>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="screen" id="s-msgs">
+    <div class="title">Messages</div>
+    <input class="search" placeholder="Naya message: number likhein aur Enter" onkeydown="if(event.key=='Enter'){openChat(this.value);this.value=''}">
+    <div class="list" id="threads"><div class="row"><div class="main sub">Loading…</div></div></div>
+  </div>
+
+  <!-- CONTACTS -->
+  <div class="screen" id="s-contacts">
+    <div class="title">Contacts</div>
+    <input class="search" id="cq" placeholder="Search" oninput="drawContacts()">
+    <div class="list" id="clist"></div>
+    <button class="btn" onclick="editContact(-1)">＋ Naya contact</button>
+    <button class="btn sec" onclick="loadContacts(true)">Phone/SIM se sync karein</button>
+    <div style="display:flex;gap:8px"><button class="btn sec" onclick="location.href='/api/contacts/export'">⬇ Backup (.vcf)</button>
+    <button class="btn sec" onclick="$('vcfIn').click()">⬆ Import (.vcf)</button></div>
+    <input type="file" id="vcfIn" accept=".vcf,text/vcard" style="display:none" onchange="importVcf(this.files[0])">
+  </div>
+
+  <!-- INTERNET -->
+  <div class="screen" id="s-net">
+    <div class="title"><span class="link" style="cursor:pointer;font-size:26px" onclick="tab('set',null)">‹ </span>Internet</div>
+    <div class="list">
+      <div class="row"><div class="main">⚡ Fast 4G mode<div class="sub" id="fastSub">Phone ka WiFi hotspot / USB · poori 4G speed</div></div>
+        <label class="toggle"><input type="checkbox" id="tFast" onchange="fast(this.checked)"><span></span></label></div>
+      <div class="row"><div class="main">Bluetooth data<div class="sub">Slow (1-2 Mbps), jab hotspot na ho</div></div>
+        <label class="toggle"><input type="checkbox" id="tData" onchange="const on=this.checked;toast(on?'Phone se connect ho raha hai…':'Mobile data OFF');api('/api/internet/'+(on?'on':'off'),'POST').then(r=>{if(r==null)tData.checked=!on;else if(on)toast('Mobile data ON');})"><span></span></label></div>
+      <div class="row"><div class="main">Speed test<div class="sub" id="speed">—</div></div><button class="mini" onclick="speedTest()">Test</button></div>
+    </div>
+    <p class="sub" style="margin:16px 4px 6px">Phone ke hotspot ka naam aur password (aik dafa)</p>
+    <div class="list"><div class="row"><input id="fSsid" placeholder="e.g. Nokia 2720" style="background:none;color:inherit"></div>
+      <div class="row"><input id="fPw" type="password" placeholder="Phone hotspot password" style="background:none;color:inherit"></div></div>
+
+    <p class="sub" style="margin:20px 4px 6px">Laptop se doosre devices ko internet</p>
+    <div class="list">
+      <div class="row"><div class="main">Personal Hotspot<div class="sub">Laptop WiFi se doosre devices</div></div>
+        <label class="toggle"><input type="checkbox" id="tHot" onchange="hot(this.checked)"><span></span></label></div>
+      <div class="row"><input id="ssid" value="S7R-d PHONE-PC" style="background:none;color:inherit"></div>
+      <div class="row"><input id="pw" value="phonepc123" style="background:none;color:inherit"></div>
+    </div>
+    <p class="sub" style="margin:12px 4px">Tip: Fast 4G ke liye phone me Settings &gt; Network &gt; Internet sharing / Hotspot aik dafa ON karein aur phone charger par rakhein. Cable se "USB tethering" ho to wo khud pehchan liya jata hai.</p>
+  </div>
+
+  <!-- APPS -->
+  <div class="screen" id="s-apps">
+    <div class="title">Apps</div>
+    <input class="search" id="psq" placeholder="🔍 Play Store me app dhoondein (e.g. WhatsApp)" onkeydown="if(event.key=='Enter'&&this.value){droid('playstore',{q:this.value});this.value=''}">
+    <div class="grid" id="grid"></div>
+    <p class="sub" style="margin:18px 4px 6px" id="droidHdr">Android apps</p>
+    <div class="grid" id="dgrid"></div>
+    <div id="droidBox"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="s-set">
+    <div class="title">Settings</div>
+    <div class="list">
+      <div class="row" onclick="tab('net',null)"><div class="sico" style="background:#007aff">📶</div><div class="main">Network & internet<div class="sub">Fast 4G, mobile data, hotspot</div></div>›</div>
+      <div class="row" onclick="openSim()"><div class="sico" style="background:#34c759">💳</div><div class="main">SIM card & codes<div class="sub">USSD, forwarding, call waiting, PIN</div></div>›</div>
+      <div class="row" onclick="openDoctor()"><div class="sico" style="background:#ff3b30">🩺</div><div class="main">Doctor (auto-fix)<div class="sub">Har masla khud check aur theek</div></div>›</div>
+      <div class="row" onclick="openBlock()"><div class="sico" style="background:#8e8e93">⛔</div><div class="main">Blocked numbers<div class="sub">Spam, unknown, hidden calls auto-reject</div></div>›</div>
+      <div class="row" onclick="openUsage()"><div class="sico" style="background:#ff9500">📊</div><div class="main">Data usage<div class="sub">MB meter, package limit alert</div></div>›</div>
+      <div class="row" onclick="openRemote()"><div class="sico" style="background:#0a84ff">📲</div><div class="main">Doosre phone se chalayein<div class="sub">Ghar ke kisi bhi phone/tablet ke browser se</div></div>›</div>
+      <div class="row" onclick="openAccounts()"><div class="sico" style="background:#5856d6">👤</div><div class="main">Accounts<div class="sub">Google / Play Store, SIM number</div></div>›</div>
+    </div>
+    <p class="sub" style="margin:16px 4px 4px">Sound & ringtone</p>
+    <div class="list">
+      <div class="row"><div class="main">Ringtone</div><select id="ringSel" onchange="localStorage.ring=this.value;ringPreview()" style="font:inherit;border:0;background:none;color:inherit"><option value="classic">Classic</option><option value="marimba">Marimba</option><option value="digital">Digital</option><option value="soft">Soft chime</option><option value="off">Silent</option></select></div>
+      <div class="row"><div class="main">Ringtone volume</div><input type="range" id="ringVol" min="0" max="100" style="width:45%" oninput="localStorage.ringVol=this.value"></div>
+      <div class="row"><div class="main">OTP auto-copy<div class="sub">Code wala SMS aate hi code clipboard me</div></div><label class="toggle"><input type="checkbox" id="otpT" checked onchange="api('/api/blocklist','POST',{otp_copy:this.checked})"><span></span></label></div>
+      <div class="row"><div class="main">SMS notification sound</div><label class="toggle"><input type="checkbox" id="smsSnd" onchange="localStorage.smsSnd=this.checked?'1':'0'"><span></span></label></div>
+    </div>
+    <p class="sub" style="margin:16px 4px 4px">Display & style</p>
+    <div class="seg"><button id="th-ios26" onclick="setTheme('ios26')">iOS latest<br><small>Liquid Glass</small></button><button id="th-android16" onclick="setTheme('android16')">Android latest<br><small>Expressive</small></button></div>
+    <div class="seg"><button id="th-ios" onclick="setTheme('ios')">iOS classic</button><button id="th-android" onclick="setTheme('android')">Android classic</button></div>
+    <div class="list"><div class="row"><div class="main">Dark mode<div class="sub">Auto = laptop ki setting</div></div>
+      <select id="darkSel" onchange="setDark(this.value)" style="font:inherit;border:0;background:none;color:inherit"><option value="auto">Auto</option><option value="on">ON</option><option value="off">OFF</option></select></div></div>
+    <p class="sub" style="margin:12px 4px 4px">Call volume</p>
+    <div class="list"><div class="row"><input type="range" min="0" max="100" value="80" onchange="api('/api/volume','POST',{value:this.value})"></div></div>
+    <p class="sub" style="margin:12px 4px 4px">{% if windows %}SIM phone ka Bluetooth COM port (Device Manager > Ports){% else %}SIM phone (Bluetooth address){% endif %}</p>
+    <div class="list"><div class="row"><input id="addr" value="{{addr}}" placeholder="{% if windows %}COM5{% else %}AA:BB:CC:DD:EE:FF{% endif %}" style="background:none;color:inherit"></div></div>
+    <button class="btn" onclick="api('/api/config','POST',{phone_addr:addr.value}).then(()=>toast('Saved'))">Save</button>
+    {% if not windows %}<p class="sub" style="margin:12px 4px 4px">SIM features ke liye serial port (optional, e.g. /dev/rfcomm0)</p>
+    <div class="list"><div class="row"><input id="atport" value="{{at_port}}" placeholder="/dev/rfcomm0" style="background:none;color:inherit"></div></div>
+    <button class="btn sec" onclick="api('/api/config','POST',{at_port:atport.value}).then(()=>toast('Saved'))">Save port</button>{% endif %}
+    <button class="btn" onclick="openSim()">📶 SIM card & secret codes</button>
+    {% if windows %}<button class="btn sec" onclick="wizard.classList.add('on')">🔧 Setup wizard dobara</button>{% endif %}
+    <p class="sub" style="margin:16px 4px 4px">About phone</p>
+    <div class="list" id="about"></div>
+    <p class="sub" style="text-align:center;margin-top:18px"><span class="brand">S7R-d</span> [PHONE-PC] · v2.2</p>
+    <div class="list" style="margin-top:12px" id="devinfo"></div>
+  </div>
+
+  <nav id="nav">
+    <button class="on" onclick="tab('phone',this)"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Phone</button>
+    <button onclick="tab('msgs',this)"><svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 012 2v11a2 2 0 01-2 2H8l-5 4V5a2 2 0 011-2z"/></svg>Messages</button>
+    <button onclick="tab('contacts',this)"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4 0-9 2-9 5v3h18v-3c0-3-5-5-9-5z"/></svg>Contacts</button>
+    <button onclick="tab('apps',this)"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>Apps</button>
+    <button onclick="tab('set',this)"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7 7 0 00-1.7-1L15 3h-4l-.4 2.7a7 7 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 001.7 1L11 21h4l.4-2.7a7 7 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg>Settings</button>
+  </nav>
+
+  <!-- INCOMING -->
+  <div class="ov" id="incoming" style="background:linear-gradient(#3a3a3c,#1c1c1e);color:#fff;align-items:center;padding:90px 24px 70px">
+    <div class="st" style="opacity:.7">Incoming call</div>
+    <div class="who" id="inWho" style="font-size:34px;margin-top:8px">…</div>
+    <div class="acts">
+      <div class="cg"><button class="callbtn endbtn" onclick="hangup()"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>Decline</div>
+      <div class="cg"><button class="callbtn" onclick="answer()"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>Accept</div>
+    </div>
+  </div>
+
+  <!-- IN CALL -->
+  <div class="ov" id="incall">
+    <div class="who" id="cWho">…</div><div class="st" id="cSt">calling…</div>
+    <div class="cgrid" id="cgrid">
+      <div class="cg"><button id="bMute" onclick="toggleMute()">🎙</button>mute</div>
+      <div class="cg"><button onclick="toggleCallPad()">⌗</button>keypad</div>
+      <div class="cg"><button id="bSpk" onclick="toggleSpk()">🔊</button>speaker</div>
+      <div class="cg"><button onclick="api('/api/hold','POST')">⏸</button>hold / swap</div>
+      <div class="cg"><button onclick="addCall()">＋</button>add call</div>
+      <div class="cg"><button onclick="api('/api/merge','POST')">⇄</button>merge</div>
+    </div>
+    <div class="pad" id="cpad" style="display:none;margin:10px 0 20px"></div>
+    <button class="callbtn endbtn" onclick="hangup()"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+  </div>
+
+  <!-- CHAT -->
+  <div class="ov" id="chat">
+    <div class="hdr"><button onclick="chat.classList.remove('on')">‹</button><span id="chatWho" style="flex:1"></span><button onclick="dialNum(chatNum)">📞</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="compose"><input id="ctext" placeholder="Message" onkeydown="if(event.key=='Enter')sendChat()"><button onclick="sendChat()">↑</button></div>
+  </div>
+
+  <!-- SIM PAGE -->
+  <div class="ov" id="simpage">
+    <div class="hdr"><button onclick="simpage.classList.remove('on')">‹</button><span style="flex:1">SIM card</span></div>
+    <div class="in">
+      <p class="sub" style="margin:14px 4px 4px">SIM info</p>
+      <div class="list" id="siminfo"><div class="row"><div class="main sub">Loading…</div></div></div>
+      <div id="pinbox" style="display:none"><input class="search" id="pin" type="password" placeholder="SIM PIN" style="margin-top:8px"><button class="btn" onclick="api('/api/sim/pin','POST',{pin:pin.value}).then(loadSim)">Unlock SIM</button></div>
+
+      <p class="sub" style="margin:16px 4px 4px">Quick codes (balance, packages… tap karein)</p>
+      <div id="quick"></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><input class="search" id="qName" placeholder="Naam (e.g. Balance)" style="margin:0"><input class="search" id="qCode" placeholder="*123#" style="margin:0;width:40%"><button class="mini" onclick="addQuick()">＋</button></div>
+
+      <p class="sub" style="margin:16px 4px 4px">Call forwarding</p>
+      <input class="search" id="fwdNum" placeholder="Kis number par forward karein">
+      <div class="list" id="fwd"></div>
+
+      <p class="sub" style="margin:16px 4px 4px">Calls</p>
+      <div class="list">
+        <div class="row"><div class="main">Call waiting</div><button class="mini" onclick="mmi('*#43#')">Check</button><button class="mini" onclick="mmi('*43#')">ON</button><button class="mini" onclick="mmi('#43#')">OFF</button></div>
+        <div class="row"><div class="main">Apna number chupao</div><button class="mini" onclick="mmi('*#31#')">Check</button><button class="mini" onclick="mmi('*31#')">ON</button><button class="mini" onclick="mmi('#31#')">OFF</button></div>
+        <div class="row"><div class="main">IMEI</div><button class="mini" onclick="mmi('*#06#')">Dekho</button></div>
+      </div>
+      <p class="sub" style="margin:14px 4px">Tip: dialer me koi bhi *…# code likh kar call dabayein. App khud pehchan legi ke wo USSD hai ya secret code.</p>
+    </div>
+  </div>
+
+  <!-- MINI APP VIEW -->
+  <div class="ov" id="appview" style="z-index:4">
+    <div class="hdr"><button onclick="closeApp()">‹</button><span id="avT" style="flex:1"></span></div>
+    <div id="avB" style="flex:1;overflow-y:auto;padding:16px"></div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="ov" id="accpage" style="z-index:4">
+    <div class="hdr"><button onclick="accpage.classList.remove('on')">‹</button><span style="flex:1">Accounts</span></div>
+    <div style="padding:0 16px 20px;overflow-y:auto">
+      <p class="sub" style="margin:14px 4px 4px">SIM</p><div class="list" id="accSim"></div>
+      <p class="sub" style="margin:14px 4px 4px">Google (Play Store, Gmail, YouTube)</p><div class="list" id="accG"></div>
+      <button class="btn" onclick="droid('addaccount')">＋ Google account add karein</button>
+      <p class="sub" style="margin:10px 4px">Google account Android engine ke andar sign in hota hai, password S7R-d app ke paas nahi aata.</p>
+    </div>
+  </div>
+
+  <!-- USSD / CODE DIALOG -->
+  <div class="ov" id="dlg"><div class="box">
+    <div class="dt" id="dT">USSD</div><pre id="dB">…</pre>
+    <input id="dIn" style="display:none" placeholder="Jawab likhein (e.g. 1)" onkeydown="if(event.key=='Enter')ussdSend()">
+    <div class="db"><button id="dCancel" onclick="ussdClose()">Cancel</button><button id="dSend" onclick="ussdSend()" style="display:none">Send</button></div>
+  </div></div>
+
+  <!-- SETUP WIZARD (Windows) -->
+  <div class="ov" id="wizard">
+    <div class="brand" style="font-size:26px">S7R-d [PHONE-PC] setup</div>
+    <div class="step">Step 1 of 3</div><h2>Keypad phone pair karein</h2>
+    <div style="font-size:14px;opacity:.85">Phone me Bluetooth ON karein aur "visible" rakhein. Phir yahan button dabayein, Windows me "Add device" se phone chunein aur dono taraf same code confirm karein.</div>
+    <button class="btn" onclick="api('/api/setup/bluetooth','POST')">1. Bluetooth settings kholo</button>
+    <div class="step">Step 2 of 3</div><h2>Phone dhoondo</h2>
+    <div style="font-size:14px;opacity:.85">App paired phone par Serial Port service khud ON karegi, COM port banayegi, test karegi aur save kar degi. (Windows permission maange to Yes dabayein.)</div>
+    <button class="btn" onclick="wizScan()">2. Phone dhoondo + COM port khud banao</button>
+    <div class="res" id="wScan"></div>
+    <div class="step">Step 3 of 3</div><h2>Mobile data</h2>
+    <div style="font-size:14px;opacity:.85">Phone ke internet ke liye Windows connection khud banaya jayega (agar phone support kare).</div>
+    <button class="btn" onclick="wizNet()">3. Internet setup karo</button>
+    <div class="res" id="wNet"></div>
+    <div style="font-size:14px;opacity:.85;margin-top:6px">⚡ <b>Poori 4G speed ke liye:</b> phone me WiFi hotspot ON karein, phir app ke Internet tab me us ka naam/password daal kar "Fast 4G mode" ON karein. Laptop khud connect hota rahega.</div>
+    <button class="btn" style="background:#16a34a;margin-top:10px" onclick="wizard.classList.remove('on')">✔ Mukammal, phone chalao</button>
+  </div>
+
+  <!-- FIRST RUN CHOOSER -->
+  <div class="ov" id="chooser">
+    <div class="brand" style="font-size:30px">S7R-d</div><div style="opacity:.7;margin-top:-12px">[PHONE-PC]</div>
+    <div style="font-size:22px;font-weight:700">Apna style chunein</div>
+    <button class="opt" onclick="setTheme('ios26');chooser.classList.remove('on');maybeWizard()"><b>iOS latest · Liquid Glass</b>Shishay jaisa transparent look, floating tab bar</button>
+    <button class="opt" onclick="setTheme('android16');chooser.classList.remove('on');maybeWizard()"><b>Android latest · Expressive</b>Bold shapes, animated buttons, warm colors</button>
+    <button class="opt" style="padding:14px 22px;font-size:15px" onclick="setTheme('ios');chooser.classList.remove('on');maybeWizard()">iOS classic</button>
+    <button class="opt" style="padding:14px 22px;font-size:15px" onclick="setTheme('android');chooser.classList.remove('on');maybeWizard()">Android classic</button>
+    <div class="sub">Baad me Settings se badal sakte hain</div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let incomingPath=null,muted=false,spk=true,contacts=[],sms=[],chatNum='',lastCalls=[],callStart=null;
+const WIN={{ 'true' if windows else 'false' }};
+function maybeWizard(){if(WIN && !$('addr').value)$('wizard').classList.add('on');}
+if(!"{{theme}}") $('chooser').classList.add('on'); else maybeWizard();
+function wres(id,t){$(id).style.display='block';$(id).textContent=t;}
+async function wizScan(){wres('wScan','Ports test ho rahe hain… (30 second tak)');
+  const r=await fetch('/api/setup/scan',{method:'POST'}).then(r=>r.json());
+  if(!r.ok){wres('wScan','Error: '+r.error);return;}
+  const d=r.data; if(d.chosen){$('addr').value=d.chosen;}
+  wres('wScan',(d.chosen?'✅ Phone mil gaya: '+d.chosen+'\n'+d.msg:'❌ '+d.msg));}
+async function wizNet(){wres('wNet','Ban raha hai…');const r=await fetch('/api/setup/internet',{method:'POST'}).then(r=>r.json());
+  wres('wNet',r.ok?'✅ '+r.data+'\nAb Internet tab se Mobile data ON karein.':'⚠ '+r.error+'\n(Calls, SMS aur USSD phir bhi chalenge.)');}
+const THEMES={ios:'ios',android:'android',ios26:'ios ios26',android16:'android android16'};
+let curTheme="{{theme}}"||'ios26', darkPref=localStorage.dark||'auto';
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const dark=darkPref=='on'||(darkPref=='auto'&&mq.matches);
+  document.body.className=(THEMES[curTheme]||'ios ios26')+(dark?' dark':'');}
+function setTheme(t,save=true){curTheme=t;applyTheme();Object.keys(THEMES).forEach(x=>{const b=$('th-'+x);if(b)b.classList.toggle('on',x==t)});if(save)api('/api/config','POST',{theme:t});}
+function setDark(v){darkPref=v;localStorage.dark=v;applyTheme();}
+mq.addEventListener&&mq.addEventListener('change',applyTheme);
+$('darkSel').value=darkPref;
+setTheme(curTheme,false);
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500);}
+async function api(u,m='GET',b){
+  try{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+  const j=await r.json(); if(!j.ok&&m!='GET')toast(j.error); return j.ok?j.data:null;}catch(e){return null}
+}
+function tab(n,b){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('s-'+n).classList.add('on');
+  if(b){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}
+  if(n=='apps')loadApps(); if(n=='set')loadAbout();
+  if(n=='msgs')loadSms(); if(n=='contacts'&&!contacts.length)loadContacts(); if(n=='phone')loadHist(); if(n=='net')loadFast();}
+function sub(n,b){['keypad','recents'].forEach(x=>$(x).style.display=x==n?'block':'none');
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(n=='recents')loadHist();}
+const KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+function mkPad(el,fn){KEYS.forEach(([k,l])=>{const b=document.createElement('button');b.className='key';b.innerHTML=k+'<small>'+l+'</small>';b.onclick=()=>fn(k);el.appendChild(b);});}
+mkPad($('pad'),k=>{$('num').value+=k;autoCode();});
+mkPad($('cpad'),k=>api('/api/dtmf','POST',{tones:k}));
+document.addEventListener('keydown',e=>{if(document.activeElement.tagName=='INPUT')return;
+  if(/^[0-9*#+]$/.test(e.key)){ if($('incall').classList.contains('on'))api('/api/dtmf','POST',{tones:e.key}); else {$('num').value+=e.key;autoCode();}}
+  if($('dlg').classList.contains('on'))return; if(e.key=='Backspace')$('num').value=$('num').value.slice(0,-1); if(e.key=='Enter'&&$('num').value)dial();});
+function nameOf(n){if(!n)return'Unknown';const d=n.replace(/\D/g,'').slice(-10);const c=contacts.find(c=>c.numbers.some(x=>x.replace(/\D/g,'').slice(-10)==d));return c?c.name:n;}
+function initials(s){return(s||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+const isCode=v=>/^[*#][0-9*#+]*#$/.test(v);
+function dial(){const v=$('num').value;if(!v)return; if(isCode(v)){mmi(v);return;} dialNum(v);}
+function autoCode(){const v=$('num').value; if(v=='*#06#'){mmi(v);$('num').value='';}}
+let ussdOpen=false;
+function dlgShow(t,b,session){$('dT').textContent=t;$('dB').textContent=b;$('dIn').style.display=session?'block':'none';
+  $('dSend').style.display=session?'block':'none';$('dCancel').textContent=session?'Cancel':'OK';$('dIn').value='';ussdOpen=session;
+  $('dlg').classList.add('on');if(session)setTimeout(()=>$('dIn').focus(),50);}
+async function mmi(code){dlgShow(code,(isUssd(code)?'USSD code chal raha hai…':'Chal raha hai…'),false);
+  const r=await fetch('/api/mmi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})}).then(r=>r.json()).catch(()=>({ok:false,error:'App se rabta nahi'}));
+  if(r.ok)dlgShow(r.data.title,r.data.text,r.data.session); else dlgShow(code,r.error,false);}
+const isUssd=c=>!/^(\*#06#|[*#]{1,2}(21|67|61|62|002|004|43|30|31|04|05)[*#])/.test(c);
+async function ussdSend(){const t=$('dIn').value;if(!t)return;dlgShow($('dT').textContent,'Bheja ja raha hai…',false);
+  const r=await fetch('/api/ussd/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).then(r=>r.json());
+  if(r.ok)dlgShow($('dT').textContent,r.data.text,r.data.session); else dlgShow('Error',r.error,false);}
+function ussdClose(){if(ussdOpen)api('/api/ussd/cancel','POST');$('dlg').classList.remove('on');ussdOpen=false;}
+let quick={{quick|safe}};
+function drawQuick(){$('quick').innerHTML=quick.map((q,i)=>`<span class="chip" onclick="mmi('${q.code}')" oncontextmenu="delQuick(${i});return false" title="Right-click = delete">${q.name} <small>${q.code}</small></span>`).join('')||'<span class="sub">Apne operator ke codes add karein (right-click se delete)</span>';}
+function addQuick(){const c=$('qCode').value.trim();if(!isCode(c)){toast('Code * se shuru aur # par khatam ho');return;}
+  quick.push({name:$('qName').value||c,code:c});$('qName').value=$('qCode').value='';api('/api/config','POST',{quick});drawQuick();}
+function delQuick(i){quick.splice(i,1);api('/api/config','POST',{quick});drawQuick();}
+const FWDS=[['21','Har call'],['67','Busy par'],['61','Na uthane par'],['62','Band / coverage nahi']];
+function drawFwd(){$('fwd').innerHTML=FWDS.map(([c,n])=>`<div class="row"><div class="main">${n}</div><button class="mini" onclick="mmi('*#${c}#')">Check</button><button class="mini" onclick="fwdOn('${c}')">ON</button><button class="mini" onclick="mmi('##${c}#')">OFF</button></div>`).join('');}
+function fwdOn(c){const n=$('fwdNum').value.trim();if(!n){toast('Pehle number likhein');return;}mmi(`**${c}*${n}#`);}
+async function loadSim(){const i=await api('/api/sim');
+  if(!i){$('siminfo').innerHTML='<div class="row"><div class="main sub">SIM info nahi mili. Settings me port check karein.</div></div>';return;}
+  $('siminfo').innerHTML=Object.entries(i).map(([k,v])=>`<div class="row"><div class="main">${k}</div><div class="sub" style="user-select:all">${v}</div></div>`).join('');
+  $('pinbox').style.display=/PIN|PUK/.test(i['SIM status'])?'block':'none';}
+function openSim(){$('simpage').classList.add('on');drawQuick();drawFwd();loadSim();}
+function dialNum(n){chat.classList.remove('on');api('/api/dial','POST',{number:n});$('cWho').textContent=nameOf(n);$('cSt').textContent='calling…';$('incall').classList.add('on');}
+function hangup(){api('/api/hangup','POST',{});}
+function answer(){api('/api/answer','POST',{path:incomingPath});}
+function toggleMute(){muted=!muted;$('bMute').classList.toggle('act',muted);api('/api/mute','POST',{muted});}
+function toggleSpk(){spk=!spk;$('bSpk').classList.toggle('act',!spk);api('/api/volume','POST',{value:spk?80:30});}
+function toggleCallPad(){const p=$('cpad'),g=$('cgrid');const s=p.style.display=='none';p.style.display=s?'grid':'none';g.style.display=s?'none':'grid';}
+function addCall(){$('incall').classList.remove('on');toast('Number dial karein, pehli call hold par rahegi');api('/api/hold','POST');}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+async function poll(){
+  const s=await api('/api/status');
+  if(!s){$('sig').textContent='⚠ app';}
+  else if(!s.modems.length){$('sig').textContent='No phone';}
+  else{const n=s.network||{};const bars='▂▄▆█'.slice(0,Math.max(1,Math.ceil((n.strength||0)/25)));
+    $('sig').textContent=`${n.operator||''} ${bars} ${s.battery!=null?s.battery+'%🔋':''}`;
+    $('devinfo').innerHTML=`<div class="row"><div class="main">Phone<div class="sub">${s.modems[0].name}</div></div></div><div class="row"><div class="main">Network<div class="sub">${n.operator||'-'} · ${n.status||''}</div></div></div>`;}
+  const calls=s?s.calls:[];
+  const inc=calls.find(c=>c.state=='incoming'&&!c.blocked);
+  const wait=calls.find(c=>c.state=='waiting'&&!c.blocked);
+  if(s&&s.otp&&s.otp.code!=window._lastOtp){window._lastOtp=s.otp.code;toast('🔑 OTP '+s.otp.code+' copy ho gaya ('+s.otp.from+')');}
+  $('incoming').classList.toggle('on',!!inc); if(inc)ringStart(); else ringStop();
+  if(inc){incomingPath=inc.path;$('inWho').textContent=nameOf(inc.number);}
+  if(wait)toast('Call waiting: '+nameOf(wait.number)+' — hold/swap dabayein');
+  const act=calls.find(c=>['active','dialing','alerting','held'].includes(c.state));
+  if(act){$('incall').classList.add('on');$('cWho').textContent=calls.filter(c=>c.state!='incoming').map(c=>nameOf(c.number)).join(' & ');
+    if(act.state=='active'){callStart=callStart||Date.now();$('cSt').textContent=fmt(Math.floor((Date.now()-callStart)/1000));}
+    else $('cSt').textContent=act.state=='held'?'on hold':'calling…';}
+  else if(lastCalls.length&&!calls.length){$('incall').classList.remove('on');callStart=null;muted=false;$('bMute').classList.remove('act');loadHist();}
+  lastCalls=calls; setTimeout(poll,1000);
+}
+async function loadHist(){const h=await api('/api/history')||[];
+  $('hist').innerHTML=h.length?h.map(c=>`<div class="row" onclick="dialNum('${c.number}')" oncontextmenu="blockNum('${c.number}');return false" title="Right-click = block"><div class="main" style="${c.type=='missed'?'color:#ff3b30':c.type=='blocked'?'opacity:.5':''}">${nameOf(c.number)}<div class="sub">${c.type}${c.duration?' · '+fmt(c.duration):''}</div></div><div class="sub">${new Date(c.time*1000).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</div></div>`).join(''):'<div class="row"><div class="main sub">Abhi koi call nahi</div></div>';}
+async function clearHist(){await api('/api/history','DELETE');loadHist();}
+async function loadSms(){
+  const [i,o]=await Promise.all([api('/api/sms?folder=inbox'),api('/api/sms?folder=sent')]);
+  if(!i&&!o){$('threads').innerHTML='<div class="row"><div class="main sub">SMS load nahi hue. Settings me address check karein ya phone MAP support nahi karta.</div></div>';return;}
+  sms=[...(i||[]).map(m=>({...m,num:m.from,dir:'in'})),...(o||[]).map(m=>({...m,num:m.to,dir:'out'}))].sort((a,b)=>a.time<b.time?-1:1);
+  const th={};sms.forEach(m=>th[m.num]=m);
+  $('threads').innerHTML=Object.values(th).reverse().map(m=>`<div class="row" onclick="openChat('${m.num}')"><div class="av">${initials(nameOf(m.num))}</div><div class="main">${nameOf(m.num)}<div class="sub">${m.subject}</div></div></div>`).join('')||'<div class="row"><div class="main sub">Koi message nahi</div></div>';
+}
+function openChat(n){if(!n)return;chatNum=n;$('chatWho').textContent=nameOf(n);
+  $('msgs').innerHTML=sms.filter(m=>m.num==n).map(m=>`<div class="bub ${m.dir}">${m.subject}</div>`).join('');
+  $('chat').classList.add('on');$('msgs').scrollTop=1e9;}
+async function sendChat(){const t=$('ctext').value;if(!t)return;$('ctext').value='';
+  $('msgs').insertAdjacentHTML('beforeend',`<div class="bub out">${t.replace(/</g,'&lt;')}</div>`);$('msgs').scrollTop=1e9;
+  const r=await fetch('/api/sms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:chatNum,text:t})});
+  const j=await r.json(); toast(j.ok?'Bhej diya':j.error);}
+async function loadContacts(force){
+  if(!force){const l=await api('/api/contacts/local');contacts=l||[];if(contacts.length||!$('addr').value){drawContacts();return;}}
+  $('clist').innerHTML='<div class="row"><div class="main sub">Phone se contacts aa rahe hain…</div></div>';
+  const c=await api('/api/contacts'); if(c)contacts=c; else toast('Phone se contacts nahi aaye (Doctor chalayein)');
+  drawContacts();}
+function drawContacts(){const q=$('cq').value.toLowerCase();
+  $('clist').innerHTML=contacts.filter(c=>c.name.toLowerCase().includes(q)||c.numbers.join().includes(q)).slice(0,300).map(c=>
+  `<div class="row"><div class="av" onclick="editContact(${contacts.indexOf(c)})" title="Edit">${initials(c.name)}</div><div class="main" onclick="editContact(${contacts.indexOf(c)})">${esc(c.name)}<div class="sub">${esc(c.numbers.join(', '))}</div></div>
+   <span class="link" style="cursor:pointer;font-size:20px" onclick="openChat('${c.numbers[0]}')">💬</span><span class="link" style="cursor:pointer;font-size:20px" onclick="dialNum('${c.numbers[0]}')">📞</span></div>`).join('');}
+async function fast(on){toast(on?'Phone ke hotspot se connect ho raha hai…':'Fast 4G OFF');
+  const r=await fetch('/api/fast4g/'+(on?'on':'off'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid:$('fSsid').value,password:$('fPw').value})}).then(r=>r.json()).catch(()=>({ok:false,error:'App se rabta nahi'}));
+  toast(r.ok?r.data:r.error); if(!r.ok)$('tFast').checked=false; loadFast();}
+async function loadFast(){const f=await api('/api/fast4g');if(!f)return;$('tFast').checked=f.enabled;if(f.ssid&&!$('fSsid').value)$('fSsid').value=f.ssid;
+  $('fastSub').textContent=f.usb?'✅ USB tethering: '+f.usb:(f.wifi?('✅ '+f.wifi+(f.signal?' · signal '+f.signal:'')+(f.rate?' · '+f.rate+' Mbps link':'')):'Phone ka WiFi hotspot / USB · poori 4G speed');}
+async function speedTest(){$('speed').textContent='Test ho raha hai…';const r=await api('/api/speedtest');$('speed').textContent=r?r.mbps+' Mbps download':'Internet nahi';}
+function hot(on){toast(on?'Hotspot ON ho raha hai…':'Hotspot OFF');api('/api/hotspot/'+(on?'on':'off'),'POST',{ssid:$('ssid').value,password:$('pw').value}).then(r=>{if(r==null)$('tHot').checked=!on;else if(on)toast('Hotspot ON: '+$('ssid').value);});}
+setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
+api('/api/contacts/local').then(l=>{if(l)contacts=l;});
+// ================= APPS =================
+const APPS=[
+ {n:'Play Store',i:'▶',c:'linear-gradient(135deg,#00c853,#2196f3 50%,#ffc107 75%,#f44336)',f:()=>droid('playstore')},
+ {n:'Phone',i:'📞',c:'#34c759',f:()=>tab('phone',document.querySelectorAll('nav button')[0])},
+ {n:'Messages',i:'💬',c:'#30b94d',f:()=>tab('msgs',document.querySelectorAll('nav button')[1])},
+ {n:'Contacts',i:'👤',c:'#8e8e93',f:()=>tab('contacts',document.querySelectorAll('nav button')[2])},
+ {n:'Camera',i:'📷',c:'#3a3a3c',f:openCamera},
+ {n:'Calculator',i:'🧮',c:'#ff9500',f:openCalc},
+ {n:'Clock',i:'⏰',c:'#1c1c1e',f:openClock},
+ {n:'Notes',i:'📝',c:'#ffcc00',f:openNotes},
+ {n:'Internet',i:'📶',c:'#007aff',f:()=>tab('net',null)},
+ {n:'SIM Toolkit',i:'💳',c:'#5ac8fa',f:()=>openSim()},
+ {n:'Browser',i:'🌐',c:'#4285f4',u:'https://www.google.com'},
+ {n:'WhatsApp Web',i:'🟢',c:'#25d366',u:'https://web.whatsapp.com'},
+ {n:'YouTube',i:'▶️',c:'#ff0000',u:'https://www.youtube.com'},
+ {n:'Gmail',i:'✉️',c:'#ea4335',u:'https://mail.google.com'},
+ {n:'Maps',i:'🗺',c:'#34a853',u:'https://maps.google.com'},
+ {n:'Files',i:'📁',c:'#1e88e5',f:()=>api('/api/open','POST',{what:'files'})},
+ {n:'Settings',i:'⚙️',c:'#8e8e93',f:()=>tab('set',document.querySelectorAll('nav button')[4])},
+];
+function tileHTML(a,idx,kind){return `<button class="tile" onclick="${kind}(${idx})"><div class="ic" style="background:${a.c}">${a.i}</div>${a.n}</button>`;}
+function runApp(i){const a=APPS[i]; if(a.u)api('/api/open','POST',{url:a.u}); else a.f();}
+let dApps=[];
+function runDroid(i){droid('launch',{pkg:dApps[i].pkg});}
+const DCOL=['#25d366','#e1306c','#1877f2','#ff0050','#7b1fa2','#ef6c00','#00897b','#3949ab'];
+async function loadApps(){
+  $('grid').innerHTML=APPS.map((a,i)=>tileHTML(a,i,'runApp')).join('');
+  const st=await api('/api/android/status');
+  if(!st||!st.installed){$('dgrid').innerHTML='';
+    $('droidBox').innerHTML=`<div class="list"><div class="row"><div class="main">Android apps + Play Store<div class="sub">Google ka official Android engine (~4 GB download). WhatsApp, JazzCash, Easypaisa, TikTok… sab chalein.</div></div></div></div>
+    <button class="btn" onclick="droid('install')">⬇ Android engine install karein</button>`;return;}
+  if(!st.booted){$('droidBox').innerHTML=`<button class="btn sec" onclick="droid('start').then(()=>setTimeout(loadApps,60000))">${st.running?'Android boot ho raha hai…':'▶ Android shuru karein'}</button>`;$('dgrid').innerHTML='';return;}
+  $('droidBox').innerHTML='';
+  dApps=await api('/api/android/apps')||[];
+  $('dgrid').innerHTML=dApps.map((a,i)=>`<button class="tile" onclick="runDroid(${i})"><div class="ic" style="background:${DCOL[i%DCOL.length]};font-size:24px;font-weight:700">${a.name[0]}</div>${a.name}</button>`).join('')||'<span class="sub">Play Store se apps install karein, yahan nazar aayengi</span>';
+}
+async function droid(action,body){toast({install:'Download shuru…',start:'Android shuru ho raha hai…',playstore:'Play Store khul raha hai…',launch:'App khul rahi hai…',addaccount:'Account screen khul rahi hai…'}[action]||'…');
+  const r=await fetch('/api/android/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(r=>r.json()).catch(()=>({ok:false,error:'App se rabta nahi'}));
+  if(!r.ok&&r.error=='NOT_INSTALLED'){toast('Pehle Apps me "Android engine install" karein');tab('apps',document.querySelectorAll('nav button')[3]);return;}
+  toast(r.ok?r.data:r.error);}
+
+// ================= MINI APPS =================
+let camStream=null,clockT=null;
+function showApp(t,html){$('avT').textContent=t;$('avB').innerHTML=html;$('appview').classList.add('on');}
+function closeApp(){$('appview').classList.remove('on');if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}clearInterval(clockT);}
+async function openCamera(){showApp('Camera','<video id="cam" autoplay playsinline></video><button class="btn" onclick="snap()">📸 Photo lo</button><div id="shots" class="grid" style="margin-top:12px;grid-template-columns:repeat(3,1fr)"></div>');
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=camStream;}catch(e){$('avB').insertAdjacentHTML('afterbegin','<p class="sub">Laptop camera nahi mila ya permission nahi di.</p>');}}
+function snap(){const v=$('cam'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const url=c.toDataURL('image/jpeg',.92),a=document.createElement('a');a.href=url;a.download='S7R-d_'+Date.now()+'.jpg';a.click();
+  $('shots').insertAdjacentHTML('afterbegin',`<img src="${url}" style="width:100%;border-radius:10px">`);toast('Photo Downloads me save');}
+let cx='0';
+function openCalc(){cx='0';const k=['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='];
+  showApp('Calculator','<div class="calcd" id="cd">0</div><div class="calc">'+k.map(b=>`<button onclick="ck('${b}')" style="background:${'÷×−+='.includes(b)?'#ff9500;color:#fff':'C±%'.includes(b)?'#a5a5a5;color:#000':'#333;color:#fff'}">${b}</button>`).join('')+'</div>');}
+function ck(b){if(b=='C')cx='0';else if(b=='⌫')cx=cx.length>1?cx.slice(0,-1):'0';else if(b=='=' ){try{const v=Function('"use strict";return ('+cx.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/%/g,'/100')+')')();cx=String(+v.toFixed(10));}catch(e){cx='Error';}}
+  else if(b=='±')cx=cx.startsWith('-')?cx.slice(1):'-'+cx;else cx=(cx=='0'||cx=='Error')&&!'÷×−+.%'.includes(b)?b:cx+b;$('cd').textContent=cx;}
+let sw={on:false,t0:0,acc:0},alarmAt=null;
+function openClock(){showApp('Clock',`<div style="text-align:center;font-size:56px;font-weight:200" id="ck1"></div><div class="sub" style="text-align:center" id="ck2"></div>
+  <p class="sub" style="margin:18px 4px 4px">Stopwatch</p><div class="list"><div class="row"><div class="main" id="swd" style="font-size:28px;font-variant-numeric:tabular-nums">0:00.0</div><button class="mini" onclick="swT()">Start/Stop</button><button class="mini" onclick="sw={on:false,t0:0,acc:0}">Reset</button></div></div>
+  <p class="sub" style="margin:18px 4px 4px">Alarm / Timer</p><div class="list"><div class="row"><input type="time" id="alT" style="background:none;color:inherit;font-size:20px"><button class="mini" onclick="setAlarm()">Set</button></div><div class="row"><div class="main sub" id="alS">${alarmAt?'Alarm: '+alarmAt:'Koi alarm nahi'}</div></div></div>`);
+  clockT=setInterval(()=>{const d=new Date();$('ck1').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});$('ck2').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+   const ms=sw.acc+(sw.on?Date.now()-sw.t0:0);$('swd').textContent=Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms/100)%10;},100);}
+function swT(){if(sw.on){sw.acc+=Date.now()-sw.t0;sw.on=false;}else{sw.t0=Date.now();sw.on=true;}}
+function setAlarm(){alarmAt=$('alT').value;$('alS').textContent=alarmAt?'Alarm: '+alarmAt:'Koi alarm nahi';toast('Alarm set: '+alarmAt);}
+setInterval(()=>{if(!alarmAt)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(hm==alarmAt){alarmAt=null;ringStart();toast('⏰ Alarm! (kahin bhi click karein)');document.addEventListener('click',ringStop,{once:true});}},5000);
+function openNotes(){const n=JSON.parse(localStorage.notes||'[]');
+  showApp('Notes',`<textarea id="nt" rows="4" class="search" placeholder="Naya note…"></textarea><button class="btn" onclick="addNote()">Save</button><div class="list" style="margin-top:10px">${n.map((x,i)=>`<div class="row"><div class="main" style="white-space:pre-wrap">${x.replace(/</g,'&lt;')}</div><button class="mini" onclick="delNote(${i})">🗑</button></div>`).join('')}</div>`);}
+function addNote(){const n=JSON.parse(localStorage.notes||'[]');if($('nt').value.trim()){n.unshift($('nt').value.trim());localStorage.notes=JSON.stringify(n);}openNotes();}
+function delNote(i){const n=JSON.parse(localStorage.notes||'[]');n.splice(i,1);localStorage.notes=JSON.stringify(n);openNotes();}
+
+// ================= DOCTOR =================
+async function openDoctor(){showApp('Doctor','<p class="sub">Check aur fix ho raha hai… (1 minute tak)</p>');
+  const r=await fetch('/api/doctor?fix=1').then(r=>r.json()).catch(()=>({ok:false,error:'App se rabta nahi'}));
+  if(!r.ok){$('avB').innerHTML='<p>'+r.error+'</p>';return;}
+  const bad=r.data.filter(x=>!x.ok&&!x.optional).length;
+  $('avB').innerHTML=`<div style="text-align:center;font-size:54px">${bad?'⚠️':'✅'}</div><p style="text-align:center;font-weight:600">${bad?bad+' cheez(ein) par dhyan dein':'Sab theek hai'}</p>
+   <div class="list">${r.data.map(x=>`<div class="row"><div style="font-size:20px">${x.ok?'✅':(x.optional?'➖':'❌')}</div><div class="main">${x.name}${x.fixed?' <small style="color:#34c759">· khud theek kiya</small>':''}<div class="sub" style="white-space:normal">${x.msg}</div></div></div>`).join('')}</div>
+   <button class="btn" onclick="openDoctor()">Dobara chalayein</button>`;}
+
+// ================= ACCOUNTS / ABOUT =================
+async function openAccounts(){$('accpage').classList.add('on');
+  $('accSim').innerHTML='<div class="row"><div class="main sub">Loading…</div></div>';$('accG').innerHTML='';
+  const [si,ac]=await Promise.all([api('/api/sim'),api('/api/accounts')]);
+  $('accSim').innerHTML=`<div class="row"><div class="sico" style="background:#34c759">💳</div><div class="main">${si?si['Apna number']:'SIM info nahi mili'}<div class="sub">${si?si['SIM status']:''}</div></div></div>`;
+  const g=(ac&&ac.android)||[];
+  $('accG').innerHTML=g.length?g.map(a=>`<div class="row"><div class="sico" style="background:#4285f4">G</div><div class="main">${a.name}<div class="sub">${a.type}</div></div></div>`).join(''):'<div class="row"><div class="main sub">Koi Google account nahi (ya Android band hai)</div></div>';}
+async function loadAbout(){const si=await api('/api/sim');const rows=[['Device name','S7R-d [PHONE-PC]'],['Version','2.2'],['Style',curTheme]];
+  if(si)['Apna number','IMEI','Phone','ICCID (SIM serial)'].forEach(k=>rows.push([k,si[k]]));
+  $('about').innerHTML=rows.map(([k,v])=>`<div class="row"><div class="main">${k}</div><div class="sub" style="user-select:all">${v}</div></div>`).join('');}
+
+// ================= RINGTONE =================
+let actx=null,ringTimer=null;
+const RINGS={classic:[[880,.12],[0,.05],[880,.12],[0,.05],[880,.12],[0,1]],marimba:[[784,.15],[988,.15],[1175,.15],[988,.15],[0,.8]],
+ digital:[[1400,.08],[0,.06],[1400,.08],[0,.06],[1400,.08],[0,.9]],soft:[[660,.3],[880,.3],[0,1]]};
+function tone(f,d,t0,vol){if(!f)return;const o=actx.createOscillator(),g=actx.createGain();o.type=localStorage.ring=='marimba'||localStorage.ring=='soft'?'sine':'square';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+d+.02);}
+function ringOnce(){const pat=RINGS[localStorage.ring||'classic'];if(!pat)return 0;actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const vol=(+(localStorage.ringVol||70))/100*.25;let t=actx.currentTime;pat.forEach(([f,d])=>{tone(f,d,t,vol);t+=d;});return pat.reduce((a,[,d])=>a+d,0);}
+function ringStart(){if(ringTimer||localStorage.ring=='off')return;const len=ringOnce();if(len)ringTimer=setInterval(ringOnce,len*1000);}
+function ringStop(){clearInterval(ringTimer);ringTimer=null;}
+function ringPreview(){ringStop();ringOnce();}
+$('ringSel').value=localStorage.ring||'classic';$('ringVol').value=localStorage.ringVol||70;$('smsSnd').checked=localStorage.smsSnd!='0';
+
+
+// ================= v2.2: CONTACT EDIT / BLOCK / USAGE / REMOTE =================
+function esc(t){return String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function editContact(i){const c=i>=0?contacts[i]:{name:'',numbers:['']};
+  showApp(i>=0?'Contact edit':'Naya contact',`<input class="search" id="ceN" placeholder="Naam" value="${esc(c.name)}">
+   <input class="search" id="ceP" placeholder="Number(s), comma se alag" value="${esc(c.numbers.join(', '))}">
+   ${WIN?'<div class="list"><div class="row"><div class="main">SIM card me bhi save karein</div><label class="toggle"><input type="checkbox" id="ceS"><span></span></label></div></div>':''}
+   <button class="btn" onclick="saveContact(${i})">Save</button>
+   ${i>=0?`<button class="btn sec" onclick="dialNum(contacts[${i}].numbers[0]);closeApp()">📞 Call</button><button class="btn sec" onclick="blockNum(contacts[${i}].numbers[0])">⛔ Block</button><button class="btn sec" style="color:#ff3b30" onclick="delContact(${i})">🗑 Delete</button>`:''}`);}
+async function saveContact(i){const name=$('ceN').value.trim(),nums=$('ceP').value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(!name||!nums.length){toast('Naam aur number dono likhein');return;}
+  const r=await api('/api/contacts/local','POST',{name,numbers:nums,old_name:i>=0?contacts[i].name:null,sim:WIN&&$('ceS')&&$('ceS').checked});
+  if(r){contacts=r;drawContacts();closeApp();toast('Saved');}}
+async function delContact(i){const r=await api('/api/contacts/local','DELETE',{name:contacts[i].name});if(r){contacts=r;drawContacts();closeApp();toast('Delete ho gaya');}}
+async function importVcf(f){if(!f)return;const t=await f.text();const r=await fetch('/api/contacts/import',{method:'POST',body:t,headers:{'Content-Type':'text/plain'}}).then(r=>r.json());
+  if(r.ok){contacts=r.data;drawContacts();toast(contacts.length+' contacts');}else toast(r.error);}
+async function blockNum(n){if(!n)return;await api('/api/blocklist','POST',{add:n});toast('⛔ '+n+' block ho gaya');}
+async function openBlock(){const b=await api('/api/blocklist')||{numbers:[]};
+  showApp('Blocked numbers',`<div class="list">
+   <div class="row"><div class="main">Hidden / private numbers block</div><label class="toggle"><input type="checkbox" ${b.block_hidden?'checked':''} onchange="api('/api/blocklist','POST',{block_hidden:this.checked})"><span></span></label></div>
+   <div class="row"><div class="main">Jo contacts me nahi, sab block<div class="sub">Sakht spam filter</div></div><label class="toggle"><input type="checkbox" ${b.block_unknown?'checked':''} onchange="api('/api/blocklist','POST',{block_unknown:this.checked})"><span></span></label></div></div>
+   <div style="display:flex;gap:6px;margin-top:12px"><input class="search" id="bAdd" placeholder="Number ya prefix (e.g. 0300123*)" style="margin:0"><button class="mini" onclick="api('/api/blocklist','POST',{add:$('bAdd').value}).then(openBlock)">＋</button></div>
+   <p class="sub" style="margin:8px 4px">* lagane se us se shuru hone wale tamam numbers block (spam series).</p>
+   <div class="list">${b.numbers.map(n=>`<div class="row"><div class="main">${esc(n)}</div><button class="mini" onclick="api('/api/blocklist','POST',{remove:'${esc(n)}'}).then(openBlock)">Unblock</button></div>`).join('')||'<div class="row"><div class="main sub">Koi blocked number nahi</div></div>'}</div>`);}
+async function openUsage(){const u=await api('/api/usage');if(!u){showApp('Data usage','<p class="sub">Data meter ke liye psutil chahiye (Doctor chalayein)</p>');return;}
+  const mx=Math.max(1,...Object.values(u.days));
+  showApp('Data usage',`<div style="text-align:center;margin:10px 0"><div style="font-size:44px;font-weight:700">${u.month_mb} MB</div><div class="sub">is mahine (phone ka internet) · aaj ${u.today_mb} MB</div></div>
+   ${u.limit_mb?`<div style="height:12px;border-radius:6px;background:#8883;overflow:hidden;margin:8px 0"><div style="height:100%;width:${Math.min(100,u.percent)}%;background:${u.percent>=100?'#ff3b30':u.percent>=80?'#ff9500':'#34c759'}"></div></div><p class="sub" style="text-align:center">${u.percent}% of ${u.limit_mb} MB package</p>`:''}
+   <div style="display:flex;align-items:flex-end;gap:4px;height:110px;margin:16px 0">${Object.entries(u.days).map(([d,v])=>`<div title="${d}: ${v} MB" style="flex:1;background:#0a84ff;border-radius:4px 4px 0 0;height:${Math.max(2,v/mx*100)}%"></div>`).join('')}</div>
+   <p class="sub" style="margin:4px">Monthly package limit (MB), 80% aur 100% par alert</p>
+   <div style="display:flex;gap:6px"><input class="search" id="uLim" type="number" value="${u.limit_mb||''}" placeholder="e.g. 10000" style="margin:0"><button class="mini" onclick="api('/api/usage','POST',{limit_mb:$('uLim').value}).then(openUsage)">Save</button></div>
+   <button class="btn sec" onclick="api('/api/usage','POST',{reset:true}).then(openUsage)">Meter reset</button>`);}
+async function openRemote(){const r=await api('/api/remote')||{on:false,urls:[]};
+  showApp('Doosre phone se chalayein',`<div class="list"><div class="row"><div class="main">Remote access ON<div class="sub">Sirf aap ke ghar ke WiFi par, PIN ke saath</div></div><label class="toggle"><input type="checkbox" ${r.on?'checked':''} onchange="api('/api/remote','POST',{on:this.checked}).then(openRemote)"><span></span></label></div></div>
+   ${r.on?`<p class="sub" style="margin:14px 4px 4px">Doosre phone ke browser me kholein:</p><div class="list">${r.urls.map(u=>`<div class="row"><div class="main" style="user-select:all;font-weight:600">${u}</div></div>`).join('')}</div>
+   <p style="text-align:center;font-size:36px;letter-spacing:6px;font-weight:700;margin:16px 0">${r.pin}</p><p class="sub" style="text-align:center">PIN (kisi ko na batayein)</p>
+   <button class="btn sec" onclick="api('/api/remote','POST',{on:true,new_pin:true}).then(openRemote)">Naya PIN</button>
+   <p class="sub" style="margin:8px 4px">Windows Firewall poochhe to "Private networks" allow karein.</p>`:''}`);}
+api('/api/blocklist').then(b=>{if(b&&$('otpT'))$('otpT').checked=b.otp_copy!==false;});
+poll();loadHist();
+</script></body></html>
