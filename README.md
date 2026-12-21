@@ -20,6 +20,13 @@ Call sunna/bolna laptop ke **mic aur speaker** se, SMS, contacts, mobile data au
                                         └─ WiFi Hotspot  → doosre devices
 ```
 
+## Screenshots
+
+<p align="center"><img src="screenshots/v3/desktop-phone-master.png" alt="Phone Master dashboard" width="48%"> <img src="screenshots/v4/windows11-dark-in-call.png" alt="Windows 11 dark theme" width="48%"></p>
+<p align="center"><img src="screenshots/latest-ios-android.png" alt="iOS and Android style themes" width="96%"></p>
+
+<sub>Screenshots use demo data.</sub>
+
 ## Phone = "SIM jacket"
 Phone ka kaam sirf itna hai: SIM pakde aur Bluetooth se laptop se juda rahe.
 Phone ko charger par laga kar screen off chhor dein, uspe koi app ya kaam nahi karna. App khud phone ko dobara connect karti rehti hai agar connection toote.
