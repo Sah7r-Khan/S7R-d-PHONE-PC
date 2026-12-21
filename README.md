@@ -6,6 +6,8 @@
 > **Windows + keypad phone:** bas `INSTALL-WINDOWS.bat` chalayein. Sab tools khud download honge aur setup wizard sab set kar dega. Tafseel: [WINDOWS-KEYPAD-PHONE.md](WINDOWS-KEYPAD-PHONE.md)
 > **Ubuntu:** `./setup.sh` (neeche dekhein)
 
+> **Offline install (bina internet):** Release page se [S7R-d-PHONE-PC-offline-wheels.1.zip](https://github.com/Sah7r-Khan/S7R-d-PHONE-PC/releases/tag/v1.0-wheels) download karein aur extract karein, taake `offline\wheels` folder `INSTALL-WINDOWS.bat` ke saath wali jagah par aa jaye. Internet na ho to installer Python packages isi se install kar leta hai. Python pehle se install hona chahiye.
+
 **Idea:** SIM aik simple/sasta phone me rahe. Phone sirf Bluetooth se laptop se juda ho.
 Call sunna/bolna laptop ke **mic aur speaker** se, SMS, contacts, mobile data aur WiFi hotspot sab **laptop par**.
 
